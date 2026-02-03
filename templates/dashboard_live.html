@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Analytics - {{ filename }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        .card { 
+            margin-bottom: 20px; 
+            border: none; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+            border-radius: 10px;
+        }
+        .dashboard-header { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white; 
+            padding: 2rem 0; 
+            margin-bottom: 2rem; 
+        }
+        .stat-card { 
+            text-align: center; 
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+        .stat-number { 
+            font-size: 2.5rem; 
+            font-weight: bold; 
+            margin-bottom: 0.5rem; 
+        }
+        .positive { color: #28a745; }
+        .negative { color: #dc3545; }
+        .neutral { color: #ffc107; }
+        .data-source {
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .feedback-sample {
+            max-height: 120px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <h1>📊 Live Policy Feedback Analytics</h1>
+                    <p class="lead">Real-time sentiment analysis based on your uploaded data</p>
+                    <div class="data-source">
+                        <strong>📁 Data Source:</strong> {{ filename }} | 
+                        <strong>📝 Total Feedback:</strong> {{ summary.total_feedback }} entries |
+                        <strong>🕒 Analyzed:</strong> {{ now.strftime('%Y-%m-%d at %H:%M') }}
+                    </div>
+                    <a href="/" class="btn btn-light">📁 Upload New File</a>
+                    <a href="/clear-data" class="btn btn-outline-light" onclick="return confirm('Clear current data?')">🔄 Clear Data</a>
+                    <a href="/debug-info" class="btn btn-outline-light" target="_blank">🐛 Debug Info</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Summary Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body text-center stat-card">
+                        <div class="stat-number">{{ summary.positive_percentage }}%</div>
+                        <p>✅ Positive ({{ summary.positive_count }})</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body text-center stat-card">
+                        <div class="stat-number">{{ summary.neutral_percentage }}%</div>
+                        <p>⚖️ Neutral ({{ summary.neutral_count }})</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-danger">
+                    <div class="card-body text-center stat-card">
+                        <div class="stat-number">{{ summary.negative_percentage }}%</div>
+                        <p>❌ Negative ({{ summary.negative_count }})</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body text-center stat-card">
+                        <div class="stat-number">{{ summary.total_feedback }}</div>
+                        <p>📝 Total Feedback</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sentiment Analysis Results -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5>📈 Sentiment Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        {{ pie_chart|safe }}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5>📊 Sentiment Counts</h5>
+                    </div>
+                    <div class="card-body">
+                        {{ bar_chart|safe }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Word Clouds -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5>✅ Positive Feedback Word Cloud</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <img src="{{ wordcloud_positive }}" alt="Positive Word Cloud" class="img-fluid rounded">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-warning text-white">
+                        <h5>⚖️ Neutral Feedback Word Cloud</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <img src="{{ wordcloud_neutral }}" alt="Neutral Word Cloud" class="img-fluid rounded">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h5>❌ Negative Feedback Word Cloud</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <img src="{{ wordcloud_negative }}" alt="Negative Word Cloud" class="img-fluid rounded">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sample Feedback by Sentiment -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h6>✅ Positive Feedback Samples</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="feedback-sample">
+                            {% for sample in summary.positive_samples %}
+                            <div class="mb-2">
+                                <small>"{{ sample[:80] }}{% if sample|length > 80 %}...{% endif %}"</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-warning text-white">
+                        <h6>⚖️ Neutral Feedback Samples</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="feedback-sample">
+                            {% for sample in summary.neutral_samples %}
+                            <div class="mb-2">
+                                <small>"{{ sample[:80] }}{% if sample|length > 80 %}...{% endif %}"</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h6>❌ Negative Feedback Samples</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="feedback-sample">
+                            {% for sample in summary.negative_samples %}
+                            <div class="mb-2">
+                                <small>"{{ sample[:80] }}{% if sample|length > 80 %}...{% endif %}"</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Feedback Table -->
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5>📋 Detailed Feedback Analysis (First 15 entries)</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th width="60%">Feedback Text</th>
+                                <th width="20%">Sentiment</th>
+                                <th width="20%">Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in analyzed_data[:15] %}
+                            <tr>
+                                <td style="max-width: 500px;" title="{{ item.feedback }}">
+                                    <small>"{{ item.feedback[:120] }}{% if item.feedback|length > 120 %}...{% endif %}"</small>
+                                </td>
+                                <td>
+                                    {% if item.sentiment_label == 'Positive' %}
+                                        <span class="badge bg-success">✅ {{ item.sentiment_label }}</span>
+                                    {% elif item.sentiment_label == 'Negative' %}
+                                        <span class="badge bg-danger">❌ {{ item.sentiment_label }}</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">⚖️ {{ item.sentiment_label }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong>{{ item.sentiment }}</strong>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3 text-center">
+                    <small class="text-muted">Showing 15 of {{ analyzed_data|length }} total feedback entries</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Summary -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>🔍 Analysis Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>📊 Sentiment Distribution:</h6>
+                        <ul class="list-group">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Positive
+                                <span class="badge bg-success rounded-pill">{{ summary.positive_count }} ({{ summary.positive_percentage }}%)</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Neutral
+                                <span class="badge bg-warning rounded-pill">{{ summary.neutral_count }} ({{ summary.neutral_percentage }}%)</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Negative
+                                <span class="badge bg-danger rounded-pill">{{ summary.negative_count }} ({{ summary.negative_percentage }}%)</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>📁 File Information:</h6>
+                        <ul class="list-group">
+                            <li class="list-group-item">
+                                <strong>Filename:</strong> {{ filename }}
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Total Entries:</strong> {{ summary.total_feedback }}
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Analysis Time:</strong> {{ now.strftime('%Y-%m-%d %H:%M:%S') }}
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Overall Sentiment:</strong> 
+                                {% if summary.positive_percentage > summary.negative_percentage and summary.positive_percentage > summary.neutral_percentage %}
+                                    <span class="badge bg-success">Mostly Positive</span>
+                                {% elif summary.negative_percentage > summary.positive_percentage and summary.negative_percentage > summary.neutral_percentage %}
+                                    <span class="badge bg-danger">Mostly Negative</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Mixed/Neutral</span>
+                                {% endif %}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+        <div class="container">
+            <p>Policy Feedback Sentiment Analysis Dashboard | Generated on {{ now.strftime('%Y-%m-%d at %H:%M:%S') }}</p>
+        </div>
+    </footer>
+
+    <script>
+        console.log("📊 Dashboard loaded with REAL data from: {{ filename }}");
+        console.log("📈 Sentiment Summary:", {
+            positive: "{{ summary.positive_percentage }}%",
+            neutral: "{{ summary.neutral_percentage }}%",
+            negative: "{{ summary.negative_percentage }}%",
+            total: {{ summary.total_feedback }}
+        });
+    </script>
+</body>
+</html>

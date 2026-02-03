@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - Policy Feedback</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        .card {
+            margin-bottom: 20px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .positive { color: #28a745; }
+        .negative { color: #dc3545; }
+        .neutral { color: #ffc107; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <h1>Policy Feedback Analytics Dashboard</h1>
+                    <p class="lead">Real-time sentiment analysis and insights</p>
+                    <a href="/" class="btn btn-light">Back to Analysis</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Sample Data Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Upload Data to See Analytics</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>To view analytics, please upload a feedback file first.</p>
+                        <a href="/" class="btn btn-primary">Go to File Upload</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demo Analytics Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Sample Analytics Preview</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>Here's what your analytics will look like after uploading data:</p>
+                        
+                        <!-- Sample Charts -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div id="samplePieChart"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <div id="sampleBarChart"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Sample Statistics -->
+                        <div class="row mt-4">
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number positive">45%</div>
+                                    <div>Positive Feedback</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number neutral">30%</div>
+                                    <div>Neutral Feedback</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number negative">25%</div>
+                                    <div>Negative Feedback</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number">100</div>
+                                    <div>Total Responses</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for demonstration
+        var samplePieData = [{
+            values: [45, 30, 25],
+            labels: ['Positive', 'Neutral', 'Negative'],
+            type: 'pie',
+            marker: {
+                colors: ['#28a745', '#ffc107', '#dc3545']
+            }
+        }];
+
+        var samplePieLayout = {
+            title: 'Sentiment Distribution',
+            height: 400
+        };
+
+        var sampleBarData = [{
+            x: ['Positive', 'Neutral', 'Negative'],
+            y: [45, 30, 25],
+            type: 'bar',
+            marker: {
+                color: ['#28a745', '#ffc107', '#dc3545']
+            }
+        }];
+
+        var sampleBarLayout = {
+            title: 'Sentiment Counts',
+            xaxis: { title: 'Sentiment' },
+            yaxis: { title: 'Number of Responses' },
+            height: 400
+        };
+
+        Plotly.newPlot('samplePieChart', samplePieData, samplePieLayout);
+        Plotly.newPlot('sampleBarChart', sampleBarData, sampleBarLayout);
+    </script>
+</body>
+</html>
